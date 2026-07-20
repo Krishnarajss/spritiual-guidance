@@ -7,6 +7,7 @@ import authRoutes from "./routers/auth.routes";
 import profileRoutes from "./routers/profile.routes";
 import reflectionRoutes from "./routers/reflection.routes";
 import habitRoutes from "./routers/habit.routes";
+import aiRoutes from "./routers/ai.routes";
 const app =express();
 dotenv.config();
 
@@ -20,8 +21,9 @@ app.get("/",(req,res)=>{
 
 app.use("/api/auth",authRoutes);
 app.use("/api/profile",profileRoutes);
-app.use("/api/habit",profileRoutes);
-app.use("/api/reflection",profileRoutes);
+app.use("/api/habit",habitRoutes);
+app.use("/api/reflection",reflectionRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.listen(5000,()=>{
     console.log("Server Running");
