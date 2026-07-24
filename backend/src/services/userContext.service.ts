@@ -1,7 +1,7 @@
 import UserProfile from "../models/UserProfile";
 import Habit from "../models/Habit";
 import Reflection from "../models/Reflection";
-import { calculateFocusScore } from "./focusScore.service";
+import Assessment from "../models/Assessment";
 
 export const getUserContext = async (userId: string) => {
 
@@ -12,23 +12,28 @@ export const getUserContext = async (userId: string) => {
     const habit = await Habit.findOne({
         userId
     })
-        .sort({ date: -1 })
+        .sort({ habitDate: -1 })
         .lean();
 
     const reflection = await Reflection.findOne({
         userId
     })
-        .sort({ date: -1 })
+        .sort({ reflectionDate: -1 })
         .lean();
 
-    const focusScore = calculateFocusScore(
-        habit,
-        reflection
-    );
+    const assessment = await Assessment.findOne({
+        userId
+    })
+        .sort({ assessmentDate: -1 })
+        .lean();
 
     return {
 
-        occupation: profile?.occupation,
+        // ----------------------------
+        // Profile
+        // ----------------------------
+
+        workType: profile?.workType,
 
         age: profile?.age,
 
@@ -38,30 +43,77 @@ export const getUserContext = async (userId: string) => {
 
         preferredPractices: profile?.preferredPractices,
 
-        studyHours: habit?.studyHours,
+        // ----------------------------
+        // Today's Habits
+        // ----------------------------
 
-        reelsHours: habit?.reelsHours,
+        studyTime: habit?.studyTime,
 
-        exerciseMinutes: habit?.exerciseMinutes,
+        screenTime: habit?.screenTime,
 
-        readingMinutes: habit?.readingMinutes,
+        exerciseTime: habit?.exerciseTime,
+
+        readingTime: habit?.readingTime,
+
+        meditationTime: habit?.meditationTime,
 
         sleepHours: habit?.sleepHours,
 
-        meditationMinutes: habit?.meditationMinutes,
+        // ----------------------------
+        // User Targets
+        // ----------------------------
 
-        focusRating: reflection?.focusRating,
+        studyTarget: habit?.studyTarget,
 
-        angerLevel: reflection?.angerLevel,
+        screenTimeLimit: habit?.screenTimeLimit,
 
-        procrastinated: reflection?.procrastinated,
+        exerciseTarget: habit?.exerciseTarget,
 
-        grateful: reflection?.grateful,
+        readingTarget: habit?.readingTarget,
 
-        reflection: reflection?.journal,
+        meditationTarget: habit?.meditationTarget,
 
-        focusScore
+        sleepTarget: habit?.sleepTarget,
+
+        // ----------------------------
+        // Reflection
+        // ----------------------------
+
+        completedDailyGoal: reflection?.completedDailyGoal,
+
+        followedRoutine: reflection?.followedRoutine,
+
+        learnedSomethingNew: reflection?.learnedSomethingNew,
+
+        mood: reflection?.mood,
+
+        notes: reflection?.notes,
+
+        // ----------------------------
+        // Assessment
+        // ----------------------------
+
+        focusScore: assessment?.focusScore,
+
+        disciplineScore: assessment?.disciplineScore,
+
+        consistencyScore: assessment?.consistencyScore,
+
+        sattva: assessment?.sattva,
+
+        rajas: assessment?.rajas,
+
+        tamas: assessment?.tamas,
+
+        lowFocus: assessment?.lowFocus,
+
+        excessScrolling: assessment?.excessScrolling,
+
+        poorSleep: assessment?.poorSleep,
+
+        procrastination: assessment?.procrastination,
+
+        angerTrend: assessment?.angerTrend
 
     };
-
 };

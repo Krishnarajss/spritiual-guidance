@@ -3,14 +3,23 @@ import mongoose, { Document, Schema } from "mongoose";
 export interface IHabit extends Document {
   userId: mongoose.Types.ObjectId;
 
-  studyTime: number;
-  reelsTime: number;
-  exerciseTime: number;
-  readingTime: number;
-  meditationTime: number;
-  sleepHours: number;
+  // Actual Values
+  studyTime: number;          // hours
+  screenTime: number;         // hours
+  exerciseTime: number;       // minutes
+  readingTime: number;        // minutes
+  meditationTime: number;     // minutes
+  sleepHours: number;         // hours
 
-  Habitdate: Date;
+  // Daily Targets
+  studyTarget: number;        // hours
+  screenTimeLimit: number;    // hours
+  exerciseTarget: number;     // minutes
+  readingTarget: number;      // minutes
+  meditationTarget: number;   // minutes
+  sleepTarget: number;        // hours
+
+  habitDate: Date;
 }
 
 const HabitSchema = new Schema<IHabit>(
@@ -21,12 +30,14 @@ const HabitSchema = new Schema<IHabit>(
       required: true,
     },
 
+    // ---------- Actual Values ----------
+
     studyTime: {
       type: Number,
       default: 0,
     },
 
-    reelsTime: {
+    screenTime: {
       type: Number,
       default: 0,
     },
@@ -51,7 +62,39 @@ const HabitSchema = new Schema<IHabit>(
       default: 0,
     },
 
-    Habitdate: {
+    // ---------- Daily Targets ----------
+
+    studyTarget: {
+      type: Number,
+      required: true,
+    },
+
+    screenTimeLimit: {
+      type: Number,
+      required: true,
+    },
+
+    exerciseTarget: {
+      type: Number,
+      required: true,
+    },
+
+    readingTarget: {
+      type: Number,
+      required: true,
+    },
+
+    meditationTarget: {
+      type: Number,
+      required: true,
+    },
+
+    sleepTarget: {
+      type: Number,
+      required: true,
+    },
+
+    habitDate: {
       type: Date,
       default: Date.now,
     },
@@ -61,7 +104,4 @@ const HabitSchema = new Schema<IHabit>(
   }
 );
 
-export default mongoose.model<IHabit>(
-  "Habit",
-  HabitSchema
-);
+export default mongoose.model<IHabit>("Habit", HabitSchema);

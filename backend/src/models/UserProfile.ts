@@ -4,8 +4,12 @@ export interface IProfile extends Document {
   userId: mongoose.Types.ObjectId;
 
   age: number;
-  gender: "Male" | "Female" | "Other";
-  occupation: string;
+
+  workType:
+    | "Student"
+    | "Working Professional"
+    | "Business"
+    | "Other";
 
   goals: string[];
 
@@ -13,9 +17,12 @@ export interface IProfile extends Document {
 
   preferredPractices: string[];
 
-  bio?: string;
+  experienceLevel:
+    | "Beginner"
+    | "Intermediate"
+    | "Advanced";
 
-  profileCompleted: boolean;
+  sleepTarget: number;
 }
 
 const ProfileSchema = new Schema<IProfile>(
@@ -34,16 +41,15 @@ const ProfileSchema = new Schema<IProfile>(
       max: 100,
     },
 
-    gender: {
+    workType: {
       type: String,
-      enum: ["Male", "Female", "Other"],
+      enum: [
+        "Student",
+        "Working Professional",
+        "Business",
+        "Other",
+      ],
       
-    },
-
-    occupation: {
-      type: String,
-      
-      trim: true,
     },
 
     goals: {
@@ -61,15 +67,21 @@ const ProfileSchema = new Schema<IProfile>(
       default: [],
     },
 
-    bio: {
+    experienceLevel: {
       type: String,
-      default: "",
-      maxlength: 500,
+      enum: [
+        "Beginner",
+        "Intermediate",
+        "Advanced",
+      ],
+      default: "Beginner",
     },
 
-    profileCompleted: {
-      type: Boolean,
-      default: false,
+    sleepTarget: {
+      type: Number,
+      default: 8,
+      min: 5,
+      max: 10,
     },
   },
   {

@@ -1,8 +1,15 @@
 import { Request, Response } from "express";
 import { askAI } from "../services/ai.service";
+import { getUserContext } from "../services/userContext.service";
+
+interface AuthRequest extends Request {
+  user?: {
+    userId: string;
+  };
+}
 
 export const askQuestion = async (
-  req: Request,
+  req: AuthRequest,
   res: Response
 ) => {
   try {
@@ -16,14 +23,8 @@ export const askQuestion = async (
       });
     }
 
-    // Replace this with real MongoDB data later
-    const userContext = {
-      occupation: "Student",
-      studyHours: 5,
-      sleepHours: 6,
-      focusScore: 72,
-      reflection: "I procrastinated today.",
-    };
+   
+    const userContext = await getUserContext(req.user!.userId);
 
     const aiResponse = await askAI(question, userContext);
 

@@ -1,31 +1,20 @@
 import { Request, Response } from "express";
 import Reflection from "../models/Reflection";
-
+import AssessmentService from "../services/assessment.service";
 interface AuthRequest extends Request {
   user?: {
     userId: string;
   };
 }
 
-// ==========================================
-// CREATE OR UPDATE TODAY'S REFLECTION
-// ==========================================
 export const addReflection = async (
   req: AuthRequest,
   res: Response
 ): Promise<void> => {
   try {
     const {
-      focus,
-      stress,
-      anger,
-      procrastination,
-      gratitude,
-      energy,
       completedDailyGoal,
-      helpedSomeone,
       followedRoutine,
-      practicedMeditation,
       learnedSomethingNew,
       mood,
       notes,
@@ -48,19 +37,9 @@ export const addReflection = async (
       {
         userId: req.user?.userId,
 
-        focus,
-        stress,
-        anger,
-        procrastination,
-        gratitude,
-        energy,
-
         completedDailyGoal,
-        helpedSomeone,
         followedRoutine,
-        practicedMeditation,
         learnedSomethingNew,
-
         mood,
         notes,
       },
@@ -72,9 +51,91 @@ export const addReflection = async (
       }
     );
 
+    // ============================
+    // Update Assessment
+    // ============================
+
+    await AssessmentService.generateAssessment(req.user!.userId);
+
     res.status(200).json({
       success: true,
       message: "Today's reflection saved successfully.",
+      reflection,
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+
+
+export const updateReflection = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  try {
+    const {
+      completedDailyGoal,
+      followedRoutine,
+      learnedSomethingNew,
+      mood,
+      notes,
+    } = req.body;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const reflection = await Reflection.findOne({
+      userId: req.user?.userId,
+      reflectionDate: {
+        $gte: today,
+        $lt: tomorrow,
+      },
+    });
+
+    if (!reflection) {
+      res.status(404).json({
+        success: false,
+        message: "Today's reflection not found. Please create it first.",
+      });
+      return;
+    }
+
+    // Update only provided fields
+    if (completedDailyGoal !== undefined)
+      reflection.completedDailyGoal = completedDailyGoal;
+
+    if (followedRoutine !== undefined)
+      reflection.followedRoutine = followedRoutine;
+
+    if (learnedSomethingNew !== undefined)
+      reflection.learnedSomethingNew = learnedSomethingNew;
+
+    if (mood !== undefined)
+      reflection.mood = mood;
+
+    if (notes !== undefined)
+      reflection.notes = notes;
+
+    await reflection.save();
+
+    // Regenerate assessment
+    await AssessmentService.generateAssessment(
+      req.user!.userId
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Today's reflection updated successfully.",
       reflection,
     });
   } catch (error) {

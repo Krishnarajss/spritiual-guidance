@@ -6,20 +6,12 @@ export interface IAssessment extends Document {
   // Scores
   focusScore: number;
   disciplineScore: number;
-  happinessScore: number;
   consistencyScore: number;
 
   // Guna Analysis
   sattva: number;
   rajas: number;
   tamas: number;
-
-  // Character Assessment
-  humility: number;
-  selfControl: number;
-  compassion: number;
-  truthfulness: number;
-  gratitude: number;
 
   // Problem Detection
   lowFocus: boolean;
@@ -55,12 +47,6 @@ const AssessmentSchema = new Schema<IAssessment>(
       max: 100,
     },
 
-    happinessScore: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 100,
-    },
 
     consistencyScore: {
       type: Number,
@@ -91,41 +77,7 @@ const AssessmentSchema = new Schema<IAssessment>(
       max: 100,
     },
 
-    // Character
-    humility: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 100,
-    },
-
-    selfControl: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 100,
-    },
-
-    compassion: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 100,
-    },
-
-    truthfulness: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 100,
-    },
-
-    gratitude: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 100,
-    },
+   
 
     // Problems
     lowFocus: {

@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import UserProfile from "../models/UserProfile";
+import Profile from "../models/UserProfile";
 
 interface AuthRequest extends Request {
   user?: {
@@ -15,7 +15,7 @@ export const getProfile = async (
   res: Response
 ): Promise<void> => {
   try {
-    const profile = await UserProfile.findOne({
+    const profile = await Profile.findOne({
       userId: req.user?.userId,
     });
 
@@ -41,6 +41,60 @@ export const getProfile = async (
   }
 };
 
+export const createProfile = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  try {
+    const {
+      age,
+      workType,
+      goals,
+      currentChallenges,
+      preferredPractices,
+      experienceLevel,
+      sleepTarget,
+    } = req.body;
+
+    // Check if profile already exists
+    const existingProfile = await Profile.findOne({
+      userId: req.user?.userId,
+    });
+
+    if (existingProfile) {
+      res.status(400).json({
+        success: false,
+        message: "Profile already exists",
+      });
+      return;
+    }
+
+    const profile = await Profile.create({
+      userId: req.user?.userId,
+      age,
+      workType,
+      goals: goals || [],
+      currentChallenges: currentChallenges || [],
+      preferredPractices: preferredPractices || [],
+      experienceLevel: experienceLevel || "Beginner",
+      sleepTarget: sleepTarget || 8,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Profile created successfully",
+      profile,
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
 // =========================
 // UPDATE PROFILE
 // =========================
@@ -51,15 +105,15 @@ export const updateProfile = async (
   try {
     const {
       age,
-      gender,
-      occupation,
+      workType,
       goals,
       currentChallenges,
       preferredPractices,
-      bio,
+      experienceLevel,
+      sleepTarget,
     } = req.body;
 
-    const profile = await UserProfile.findOne({
+    const profile = await Profile.findOne({
       userId: req.user?.userId,
     });
 
@@ -72,17 +126,24 @@ export const updateProfile = async (
     }
 
     if (age !== undefined) profile.age = age;
-    if (gender !== undefined) profile.gender = gender;
-    if (occupation !== undefined) profile.occupation = occupation;
-    if (goals !== undefined) profile.goals = goals;
+
+    if (workType !== undefined)
+      profile.workType = workType;
+
+    if (goals !== undefined)
+      profile.goals = goals;
+
     if (currentChallenges !== undefined)
       profile.currentChallenges = currentChallenges;
+
     if (preferredPractices !== undefined)
       profile.preferredPractices = preferredPractices;
-    if (bio !== undefined) profile.bio = bio;
 
-    // Mark profile as completed
-    profile.profileCompleted = true;
+    if (experienceLevel !== undefined)
+      profile.experienceLevel = experienceLevel;
+
+    if (sleepTarget !== undefined)
+      profile.sleepTarget = sleepTarget;
 
     await profile.save();
 

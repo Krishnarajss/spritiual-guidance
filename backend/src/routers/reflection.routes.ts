@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   addReflection,
+  updateReflection,
   getTodayReflection,
   getReflectionHistory,
 } from "../controllers/reflection.controller";
@@ -13,6 +14,7 @@ const router = Router();
 // Save / Update today's reflection
 router.post("/", authMiddleware, addReflection);
 
+router.post("/", authMiddleware, updateReflection);
 // Get today's reflection
 router.get("/today", authMiddleware, getTodayReflection);
 
