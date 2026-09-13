@@ -54,8 +54,16 @@ export const addReflection = async (
     // ============================
     // Update Assessment
     // ============================
-
-    await AssessmentService.generateAssessment(req.user!.userId);
+    try {
+      await AssessmentService.generateAssessment(
+        req.user!.userId
+      );
+    } catch (error) {
+      console.error(
+        "Assessment generation skipped:",
+        error
+      );
+    }
 
     res.status(200).json({
       success: true,
@@ -129,9 +137,16 @@ export const updateReflection = async (
     await reflection.save();
 
     // Regenerate assessment
-    await AssessmentService.generateAssessment(
-      req.user!.userId
-    );
+    try {
+      await AssessmentService.generateAssessment(
+        req.user!.userId
+      );
+    } catch (error) {
+      console.error(
+        "Assessment generation skipped:",
+        error
+      );
+    }
 
     res.status(200).json({
       success: true,

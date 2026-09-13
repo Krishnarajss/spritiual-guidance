@@ -68,13 +68,20 @@ export const createHabit = async (
       sleepTarget,
     });
 
-    await AssessmentService.generateAssessment(
-      req.user!.userId
-    );
+    try {
+      await AssessmentService.generateAssessment(
+        req.user!.userId
+      );
+    } catch (error) {
+      console.error(
+        "Assessment generation skipped:",
+        error
+      );
+    }
 
-    res.status(201).json({
+    res.status(200).json({
       success: true,
-      message: "Today's habit created successfully.",
+      message: "Today's habit updated successfully.",
       habit,
     });
   } catch (error) {
@@ -168,15 +175,22 @@ export const updateHabit = async (
       habit.sleepTarget = sleepTarget;
 
     await habit.save();
-    
-    // Regenerate assessment
-    await AssessmentService.generateAssessment(
-      req.user!.userId
-    );
 
-    res.status(200).json({
+    // Regenerate assessment
+    try {
+      await AssessmentService.generateAssessment(
+        req.user!.userId
+      );
+    } catch (error) {
+      console.error(
+        "Assessment generation skipped:",
+        error
+      );
+    }
+
+    res.status(201).json({
       success: true,
-      message: "Today's habit updated successfully.",
+      message: "Today's habit created successfully.",
       habit,
     });
   } catch (error) {
@@ -192,6 +206,7 @@ export const updateHabit = async (
 // =====================================
 // GET TODAY'S HABIT
 // =====================================
+
 export const getTodayHabit = async (
   req: AuthRequest,
   res: Response

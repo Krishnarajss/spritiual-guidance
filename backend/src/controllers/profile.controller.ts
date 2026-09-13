@@ -113,39 +113,40 @@ export const updateProfile = async (
       sleepTarget,
     } = req.body;
 
-    const profile = await Profile.findOne({
-      userId: req.user?.userId,
-    });
+    const userId = req.user?.userId;
 
-    if (!profile) {
-      res.status(404).json({
+    if (!userId) {
+      res.status(401).json({
         success: false,
-        message: "Profile not found",
+        message: "Unauthorized",
       });
       return;
     }
 
-    if (age !== undefined) profile.age = age;
+    const profile = await Profile.findOneAndUpdate(
+      { userId },
 
-    if (workType !== undefined)
-      profile.workType = workType;
+      {
+        $set: {
+          age,
+          workType,
+          goals: goals || [],
+          currentChallenges: currentChallenges || [],
+          preferredPractices: preferredPractices || [],
+          experienceLevel: experienceLevel || "Beginner",
+          sleepTarget:
+            sleepTarget !== undefined
+              ? sleepTarget
+              : 8,
+        },
+      },
 
-    if (goals !== undefined)
-      profile.goals = goals;
-
-    if (currentChallenges !== undefined)
-      profile.currentChallenges = currentChallenges;
-
-    if (preferredPractices !== undefined)
-      profile.preferredPractices = preferredPractices;
-
-    if (experienceLevel !== undefined)
-      profile.experienceLevel = experienceLevel;
-
-    if (sleepTarget !== undefined)
-      profile.sleepTarget = sleepTarget;
-
-    await profile.save();
+      {
+        new: true,
+        upsert: true,
+        runValidators: true,
+      }
+    );
 
     res.status(200).json({
       success: true,
@@ -153,11 +154,14 @@ export const updateProfile = async (
       profile,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Update Profile Error:", error);
 
-    res.status(500).json({
+    res.status(400).json({
       success: false,
-      message: "Internal Server Error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Failed to update profile",
     });
   }
 };

@@ -18,7 +18,7 @@ class GitaRetriever:
             name="bhagavad_gita"
         )
 
-    def retrieve(self, question: str, top_k: int = 5):
+    def retrieve(self, question: str, top_k: int = 3):
 
         # Generate embedding for user's question
         response = ollama.embed(

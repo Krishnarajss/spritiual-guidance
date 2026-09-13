@@ -14,7 +14,7 @@ const router = Router();
 // Save / Update today's reflection
 router.post("/", authMiddleware, addReflection);
 
-router.post("/", authMiddleware, updateReflection);
+router.post("/update", authMiddleware, updateReflection);
 // Get today's reflection
 router.get("/today", authMiddleware, getTodayReflection);
 
